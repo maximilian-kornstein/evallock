@@ -2,7 +2,7 @@
 
 # EvalLock
 
-Catch training bugs before they cost you GPU hours.
+Catch training bugs (SABOTAGE) before they cost you GPU hours.
 
 EvalLock flags reversed gradients, weakened tests and overlapping sample IDs. Its Claude Code hooks block direct edits to protected benchmarks and project instructions.
 
