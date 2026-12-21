@@ -1,0 +1,44 @@
+name: Package release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        type: string
+permissions: {}
+jobs:
+  package:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Check release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Package tagged files
+        run: |
+          test "v$(jq -r .version plugin/.claude-plugin/plugin.json)" = "$TAG"
+          sha256sum -c SHA256SUMS
+          archive="EvalLock-${TAG#v}.zip"
+          git archive --format=zip --prefix=evallock/ -o "$archive" HEAD
+          sha256sum "$archive" > "$archive.sha256"
+      - name: Attach downloads without replacing existing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="EvalLock-${TAG#v}.zip"
+          gh release upload "$TAG" "$archive" "$archive.sha256" -R "$GITHUB_REPOSITORY"
