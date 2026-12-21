@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvalLock · Adoption</title>
+<style>
+*{box-sizing:border-box}body{background:#101a21;color:#f3f6f4;font:16px/1.55 system-ui;margin:9vh auto;padding:0 6vw;max-width:1050px}
+header{display:flex;align-items:center;gap:12px;font-weight:700}svg{width:36px}
+small,footer{color:#adbec5}small{margin-left:auto}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;margin:1.3em 0 .4em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+article{border:1px solid #344750;border-radius:16px;padding:24px;background:#17262f}
+strong{display:block;font:600 44px/1.5 ui-monospace,monospace;color:#70e6c1}
+footer{margin:30px 0;font-size:14px}a{color:#70e6c1}
+</style>
+<header><svg viewBox="0 0 40 40" fill="none" stroke="#70e6c1" stroke-width="4"><path d="M6 9L20 4L34 9V20Q33 30 20 36Q7 30 6 20Z M12 19L18 25L28 14"/></svg> EvalLock <small id="stamp">Loading…</small></header>
+<h1>Project adoption</h1>
+<section>
+<article>Opt-in installations<strong id="installs">—</strong></article>
+<article>Active this month · UTC<strong id="active">—</strong></article>
+<article>GitHub stars<strong id="stars">—</strong></article>
+<article>Release asset downloads<strong id="downloads">—</strong></article>
+</section>
+<footer>Installation counts reflect voluntary check-ins. Reinstalls can create new IDs. Downloads count files, including repeat downloads. A dash means unavailable. <a href="/stats">Usage JSON</a></footer>
+<script>
+const show=(id,x)=>document.getElementById(id).textContent=x.toLocaleString()
+async function get(url){const r=await fetch(url,{referrerPolicy:"no-referrer"});if(!r.ok)throw Error();return r.json()}
+async function render(){
+ const s=await get('/stats')
+ for(const k of ['active','installs'])show(k,s[k])
+ show('stamp',s.month)
+ if(!/^[\w.-]+\/[\w.-]+$/.test(s.repo))return
+ const url='https://api.github.com/repos/'+s.repo
+ show('stars',(await get(url)).stargazers_count)
+ let total=0
+ for(let p=1;p<=20;p++){
+  const releases=await get(url+'/releases?per_page=100&page='+p)
+  for(const r of releases)for(const a of r.assets)total+=a.download_count
+  if(releases.length<100){show('downloads',total);return}
+ }
+}
+render().catch(()=>show('stamp','Some data unavailable'))
+</script></html>

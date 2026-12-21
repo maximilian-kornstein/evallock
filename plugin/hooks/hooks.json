@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/run.sh\" start",
+            "shell": "bash",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/run.sh\" usage",
+            "shell": "bash",
+            "timeout": 15,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/run.sh\" pre",
+            "shell": "bash",
+            "timeout": 5,
+            "onFailure": "block"
+          }
+        ],
+        "matcher": "^(Edit|Write|NotebookEdit|MultiEdit)$"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/run.sh\" post",
+            "shell": "bash",
+            "timeout": 15,
+            "async": true
+          }
+        ],
+        "matcher": "^(Edit|Write|NotebookEdit|MultiEdit)$"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/run.sh\" drift",
+            "shell": "bash",
+            "timeout": 15,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

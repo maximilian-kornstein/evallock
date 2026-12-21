@@ -1,0 +1,9 @@
+{
+  "name": "evallock",
+  "version": "0.3.0",
+  "description": "Audit ML projects, guard evaluation files and check training progress locally.",
+  "author": {
+    "name": "EvalLock contributors"
+  },
+  "license": "MIT"
+}

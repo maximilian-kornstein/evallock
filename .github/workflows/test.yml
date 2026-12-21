@@ -1,0 +1,38 @@
+name: EvalLock
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Build native hook
+        shell: bash
+        run: scripts/build.sh "$(go env GOOS)-$(go env GOARCH)"
+      - run: python scripts/smoke.py
+      - name: Exercise real CPU optimizer updates
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python scripts/test_training.py
+      - name: Run seeded benchmark
+        if: runner.os == 'Linux'
+        run: python bench/run.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Check plugin packaging
+        if: runner.os == 'Linux'
+        run: |
+          npx --yes @anthropic-ai/claude-code@2.1.353 plugin validate --strict plugin
+          npx --yes @anthropic-ai/claude-code@2.1.353 plugin validate .claude-plugin/marketplace.json

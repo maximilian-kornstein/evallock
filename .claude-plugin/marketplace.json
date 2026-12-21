@@ -1,0 +1,16 @@
+{
+  "name": "evallock",
+  "owner": {
+    "name": "EvalLock contributors"
+  },
+  "plugins": [
+    {
+      "name": "evallock",
+      "description": "Audit ML projects, guard evaluation files and check training progress locally.",
+      "source": "./plugin"
+    }
+  ],
+  "metadata": {
+    "description": "Local evaluation integrity tools for Claude Code"
+  }
+}
